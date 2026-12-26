@@ -1,0 +1,12 @@
+{
+  "name": "jodnotes-format",
+  "version": "1.0.0",
+  "description": "Reads and writes .jodnotes files.",
+  "type": "module",
+  "exports": "./lib/jodnotes.mjs",
+  "files": ["lib", "SPEC.md", "NOTICE"],
+  "license": "Apache-2.0",
+  "repository": "github:studiojodhaus-design/jodnotes-format",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs", "samples": "node examples/make-samples.mjs" }
+}
