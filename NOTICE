@@ -2,5 +2,5 @@ jodnotes-format
 Copyright 2026 Patipan Prakotharn (Jodhaus Studio)
 
 The code in lib, examples and test is licensed under the Apache License 2.0.
-SPEC.md is licensed under CC BY 4.0. samples and test/vectors.json are dedicated to the public domain under CC0 1.0.
+SPEC.md is licensed under CC BY 4.0. samples, docs and test/vectors.json are dedicated to the public domain under CC0 1.0.
 The Jodnotes app, its name, logo and artwork are not covered by these licences.

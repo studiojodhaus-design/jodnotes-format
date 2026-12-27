@@ -24,6 +24,7 @@ A ZIP archive, entries stored (0) or deflated (8).
 | `pdf/source.pdf` | if any page has `pdfPageIndex` | The PDF the pages are written on |
 | `source/<name>` | | The document the notebook was made from |
 | `audio/recordings.json`, `audio/<name>` | | Recordings |
+| `media/<sha-256>.<extension>` | | A sound or video that stands on a page, exactly as it was added |
 | `extras/<kind>.json` | | Mind map, flashcards and so on ([8](#8-extra-files)) |
 
 `<sha-256>` is 64 lower-case hexadecimal digits: the hash of that entry's bytes. The same picture used twice is stored once.
@@ -233,8 +234,28 @@ str asset · f32 rotation · i64 order
 | `DNMS` | After `DNCR`: `f32` corner radius (0 to 0.5) · `i32` count (at most 256) · `f32` x, y of each outline point, as shares of the cropped part |
 | `DNER` | Erased parts: `i32` passes (at most 2,048), each `f32` radius · `f32` aspect · `i32` count (1 to 256) · `f32` x, y |
 | `DNBG` | How a page background lay before: `f32` x, y, width, height, rotation · `i64` order · `f32` crop left, top, right, bottom, corner radius · `u8` crop shape · `i32` count · `f32` x, y |
+| `DNMV` | A sound or video: `i32` size, then that many bytes, described below |
 
 All but `DNIM` are written only when needed. The box shows the cropped part; mirroring comes after the crop. Erased places are shares of the whole picture before crop and mirroring; `radius` is a share of its width, and `aspect` is its width over its height at the time.
+
+With `DNMV` the picture is the still of a sound or a video, and is all a program needs to show the page. The bytes after its size are:
+
+```
+u8    0 sound, 1 video
+str   file            the name in media/
+i64   length          of the whole file, milliseconds
+text  name            of a sound
+i32   color           of a sound's card (0: the usual one)
+i64   start · i64 end the piece that plays (end 0: to the end)
+f32   speed           0.25 to 4
+bool  sound off
+i32   width · i32 height   of a video, pixels
+u16   count (at most 1,024), then that many u8: how loud a sound is, step by step
+i64   when the recording began, clock time in milliseconds (0: not known)
+u16   count (at most 1,000), then for each pause of the recording: i64 from · i64 to, clock time
+```
+
+The file itself is never cut: start, end, speed and sound are applied when it plays. The recording's times tell which strokes were written while it ran. The bytes may end before them, and more may follow inside the size; skip it. If the file is missing, show the still.
 
 ### 6.5 Text (format 4)
 

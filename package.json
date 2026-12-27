@@ -1,12 +1,32 @@
 {
   "name": "jodnotes-format",
   "version": "1.0.0",
-  "description": "Reads and writes .jodnotes files.",
+  "description": "Read and write .jodnotes files: an open format for handwriting notebooks (digital ink, shapes, text, pictures, PDF).",
   "type": "module",
   "exports": "./lib/jodnotes.mjs",
-  "files": ["lib", "SPEC.md", "NOTICE"],
+  "files": [
+    "lib",
+    "SPEC.md",
+    "NOTICE"
+  ],
   "license": "Apache-2.0",
   "repository": "github:studiojodhaus-design/jodnotes-format",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/*.test.mjs", "samples": "node examples/make-samples.mjs" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "samples": "node examples/make-samples.mjs"
+  },
+  "homepage": "https://jodnotes.com/developers",
+  "keywords": [
+    "jodnotes",
+    "file-format",
+    "digital-ink",
+    "handwriting",
+    "note-taking",
+    "stylus",
+    "parser",
+    "svg"
+  ]
 }

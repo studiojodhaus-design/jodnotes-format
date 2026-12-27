@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "The .jodnotes file format"
+message: "If you use this format or its specification, please cite it as below."
+type: software
+authors:
+  - given-names: Patipan
+    family-names: Prakotharn
+    affiliation: Jodhaus Studio
+url: "https://jodnotes.com/developers"
+repository-code: "https://github.com/studiojodhaus-design/jodnotes-format"
+version: 1.0.0
+license: Apache-2.0
+keywords: [file format, digital ink, handwriting, notes, stylus]
