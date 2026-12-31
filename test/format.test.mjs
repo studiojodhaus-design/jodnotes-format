@@ -14,6 +14,14 @@ test('objects written by Jodnotes read, and write back to the same bytes', () =>
   assert.equal(o.text.text, 'Hello สวัสดี 😀 \0 end'); assert.equal(o.text.heading, 2); assert.equal(o.text.sticky, true);
 });
 
+test('a graph carries what it was drawn from', () => {
+  const o = J.decodePayload(bytes(vectors.objects.graph)), graph = JSON.parse(o.image.graph);
+  assert.equal(graph.flat[0].f, 'y=x^(2)-4'); assert.equal(graph.space, false); assert.deepEqual(graph.pins, [[-1, 2, 0]]);
+  graph.letters.a = 2; o.image.graph = JSON.stringify(graph);
+  assert.equal(JSON.parse(J.decodePayload(J.encodePayload(o)).image.graph).letters.a, 2);
+  assert.throws(() => J.encodePayload({ ...o, image: { ...o.image, graph: 'x'.repeat(65537) } }), /65536/);
+});
+
 test('small ink reads to the values Jodnotes reads', () => {
   for (const v of vectors.smallInk) {
     const o = J.decodePayload(bytes(v.bytes));

@@ -235,6 +235,7 @@ str asset · f32 rotation · i64 order
 | `DNER` | Erased parts: `i32` passes (at most 2,048), each `f32` radius · `f32` aspect · `i32` count (1 to 256) · `f32` x, y |
 | `DNBG` | How a page background lay before: `f32` x, y, width, height, rotation · `i64` order · `f32` crop left, top, right, bottom, corner radius · `u8` crop shape · `i32` count · `f32` x, y |
 | `DNMV` | A sound or video: `i32` size, then that many bytes, described below |
+| `DNGP` | A graph: `i32` size (1 to 65,536), then that many bytes of UTF-8 JSON, described below. The asset is its picture |
 
 All but `DNIM` are written only when needed. The box shows the cropped part; mirroring comes after the crop. Erased places are shares of the whole picture before crop and mirroring; `radius` is a share of its width, and `aspect` is its width over its height at the time.
 
@@ -256,6 +257,37 @@ u16   count (at most 1,000), then for each pause of the recording: i64 from · i
 ```
 
 The file itself is never cut: start, end, speed and sound are applied when it plays. The recording's times tell which strokes were written while it ran. The bytes may end before them, and more may follow inside the size; skip it. If the file is missing, show the still.
+
+#### Graphs
+
+With `DNGP` the picture is a drawn graph, and is all a program needs to show the page. The JSON is what it was drawn from, so that it can be opened and changed again. If you change the JSON, put a new picture in its place too; if you cannot draw graphs, keep both as they are. Leave out, or write wrongly, any key and it takes the default below. Numbers outside a range are moved to its nearest end.
+
+| Key | Meaning | Default |
+|---|---|---|
+| `v` | 1 | |
+| `space` | `true` for a 3D graph. A graph keeps its 2D and its 3D formulas, and shows one of the two | `false` |
+| `flat` `solid` | The formulas in 2D and in 3D, at most 24 each | one empty formula |
+| `show` `show3` | The parts that are shown in 2D and in 3D | see below |
+| `cx` `cy` | The value in the middle of a 2D graph | 0 |
+| `s` | Page units for 1 on the x axis, 0.02 to 20,000 | 32 |
+| `sy` | How many times that 1 on the y axis is, 0.001 to 1,000 | 1 |
+| `yaw` `pitch` | How a 3D graph is turned and tilted, radians. `pitch` 0.05 to 1.52 | 0.65, 0.6 |
+| `reach` | A 3D graph runs from −`reach` to `reach` on x and y, 0.2 to 200 | 5 |
+| `low` `high` | The heights a 3D graph shows, both or neither | measured |
+| `look` | 3D: `Surface` `Lines` `Contour` | `Surface` |
+| `paper` | `White` `Clear` `Dark` | `White` |
+| `light` | With `Clear` paper: light lines, for a dark page | `false` |
+| `deg` | Angles are in degrees | `false` |
+| `t` | Line width of the curves, page units, 0.5 to 12 | 2.4 |
+| `w` `h` | The size it was drawn for, page units, 40 to 20,000. The picture's box may be another size since | 380, 300 |
+| `letters` | The values of letters such as `a`, as `{"a":2}` | 1 each |
+| `pins` | Coordinate labels, at most 60, each `[curve, x, y]`. `curve` counts the formulas of `flat` from 0; −1 is a key point, such as where a curve crosses an axis | none |
+
+- **Formula:** `f` text, at most 200 characters · `c` color 0 to 7 · `on` shown · `line` `Solid` `Dashed` `Dotted`. The colors are, on light and on dark: 0 `#3A66A8` `#8DB8F2`, 1 `#B4554A` `#F0A196`, 2 `#3F8465` `#8CCBAB`, 3 `#7A5BB0` `#BDA4EA`, 4 `#A57A24` `#E3BF72`, 5 `#C2568C` `#F0A5C6`, 6 `#2B8A9A` `#8AD0DB`, 7 `#2B3746` `#EAF2FA`.
+- **Parts:** `XAxis` `YAxis` `ZAxis` `Arrows` `Names` `XNumbers` `YNumbers` `ZNumbers` `PiNumbers` `Ticks` `Grid` `FineGrid` `Points` `Values` `Formulas` `Border` `Box` `Mesh`. Without the key, 2D shows the axes, their arrows, names and numbers, the grid and the key points; 3D shows the axes, their names and numbers, the grid and the lines on the surface. An empty list shows the curves alone.
+- **Text of a formula:** ordinary maths, with every argument in brackets: `y=sqrt(x)`, `y=x^(2)`, `y=(1)/(x)`, `y=a·sin(b·x)`. A product needs no sign (`2x`), `·` is the sign. `≤` and `≥` shade a side; `<` and `>` do too, with a dashed edge. The functions are `sin cos tan sec csc cot asin acos atan sinh cosh tanh sqrt cbrt abs ln exp floor ceil sign`, `log(x)` (base 10), `log(x,b)` and `root(x,n)`. `π` or `pi`, and `e`, are the constants; every other single letter is a value from `letters`.
+- **Kinds in 2D:** `y=…` or only its right side; `r=…` with `θ`; a point `(2,3)`; or any equation in x and y, such as `x^(2)+y^(2)=9`. **In 3D:** `z=…`, or any equation in x, y and z.
+- A formula that cannot be read is kept and not drawn.
 
 ### 6.5 Text (format 4)
 
